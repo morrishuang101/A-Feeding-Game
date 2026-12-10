@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:;"
+  />
+  <title>人性化養成與巨型體型對比模擬器</title>
+  <style>
+    :root {
+      --bg-gradient-start: #fdf6ec;
+      --bg-gradient-end: #f4e4d0;
+      --card-bg: #ffffff;
+      --card-border: #e7d8c5;
+      --text-main: #2c241e;
+      --text-muted: #76685d;
+      --accent-primary: #e86a33;
+      --accent-primary-hover: #d35620;
+      --accent-secondary: #3b82f6;
+      --accent-green: #22c55e;
+      --accent-pink: #ec4899;
+      --accent-purple: #8b5cf6;
+      --shadow-soft: 0 10px 28px rgba(44, 36, 30, 0.08);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: linear-gradient(145deg, var(--bg-gradient-start), var(--bg-gradient-end));
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 18px;
+    }
+
+    .app-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .top-bar {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 14px 20px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .stage-badge {
+      background: #fff3eb;
+      color: var(--accent-primary);
+      border: 1px solid #f9cfb8;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .name-form {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .name-input {
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-size: 0.9rem;
+      width: 150px;
+      color: var(--text-main);
+      background: #fffdf9;
+    }
+
+    .name-input:focus {
+      outline: 2px solid var(--accent-primary);
+      border-color: transparent;
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f3ece2;
+      color: var(--text-main);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      background: #e8dfd2;
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--accent-secondary);
+      color: #ffffff;
+    }
+
+    .btn-secondary:hover {
+      background: #2563eb;
+    }
+
+    .btn-purple {
+      background: var(--accent-purple);
+      color: #ffffff;
+    }
+
+    .btn-purple:hover {
+      background: #7c3aed;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .btn-danger:hover {
+      background: #fecaca;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid #f2e8dc;
+      padding-bottom: 10px;
+    }
+
+    .panel-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .stage-container {
+      position: relative;
+      background: linear-gradient(180deg, #dff1ff 0%, #eff8ff 68%, #d4e8c4 68%, #bfd8ab 100%);
+      border-radius: var(--radius-md);
+      border: 1px solid #d5e5f2;
+      height: 390px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .speech-bubble {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ffffff;
+      border: 2px solid #e7d8c5;
+      border-radius: 16px;
+      padding: 10px 16px;
+      max-width: 88%;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-main);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+      z-index: 5;
+      text-align: center;
+      transition: transform 0.2s ease;
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -9px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 14px;
+      height: 14px;
+      background: #ffffff;
+      border-right: 2px solid #e7d8c5;
+      border-bottom: 2px solid #e7d8c5;
+    }
+
+    .craving-pill {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #f0d7b8;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #8a4b16;
+      z-index: 4;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .size-indicator {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      background: rgba(44, 36, 30, 0.82);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      z-index: 4;
+    }
+
+    #character-svg {
+      width: 100%;
+      height: 330px;
+      z-index: 2;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .particle-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+      overflow: hidden;
+    }
+
+    .floating-particle {
+      position: absolute;
+      font-weight: 800;
+      font-size: 1rem;
+      animation: floatUpFade 1.15s ease-out forwards;
+      text-shadow: 0 2px 4px rgba(255, 255, 255, 0.9);
+    }
+
+    @keyframes floatUpFade {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(0.9);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-75px) scale(1.18);
+      }
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: #faf5ee;
+      border: 1px solid #efe4d6;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .stat-value {
+      color: var(--accent-primary);
+      font-size: 0.95rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: #e8ddd0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 50%;
+      border-radius: 999px;
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    .interaction-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tabs-nav {
+      display: flex;
+      gap: 6px;
+      background: #f5eee4;
+      padding: 5px;
+      border-radius: var(--radius-md);
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--text-main);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .tab-content {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-content.active {
+      display: flex;
+    }
+
+    .category-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-chip {
+      border: 1px solid var(--card-border);
+      background: #fffdf9;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .filter-chip.active {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    .food-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 10px;
+      max-height: 410px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .food-card {
+      background: #fffcf7;
+      border: 1px solid #eadbc8;
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .food-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-primary);
+      box-shadow: 0 6px 14px rgba(232, 106, 51, 0.14);
+    }
+
+    .food-card.craved {
+      border: 2px solid var(--accent-pink);
+      background: #fff5fa;
+    }
+
+    .food-emoji {
+      font-size: 1.9rem;
+      line-height: 1.2;
+    }
+
+    .food-name {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .food-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .custom-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .custom-label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .option-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .option-pill {
+      border: 1px solid var(--card-border);
+      background: #fffdf9;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .option-pill.selected {
+      background: var(--text-main);
+      color: #ffffff;
+      border-color: var(--text-main);
+    }
+
+    .color-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px #cbbba8;
+      cursor: pointer;
+    }
+
+    .color-swatch.selected {
+      box-shadow: 0 0 0 3px var(--accent-primary);
+    }
+
+    .comparison-stage {
+      background: linear-gradient(180deg, #f3f7fb 0%, #e5eef7 78%, #d0d7de 78%, #bfc7cf 100%);
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #comparison-svg {
+      width: 100%;
+      height: 290px;
+      display: block;
+    }
+
+    .comparison-summary {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .log-list {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-item {
+      background: #faf5ee;
+      border-left: 3px solid var(--accent-primary);
+      padding: 7px 10px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.82rem;
+      color: var(--text-main);
+    }
+
+    .milestone-banner {
+      background: linear-gradient(90deg, #fef3c7, #fde68a);
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-group">
+        <span class="brand-title" id="header-character-title">阿肥 的美食成長日記</span>
+        <span class="stage-badge" id="stage-badge">標準體型</span>
+      </div>
+      <div class="top-controls">
+        <form class="name-form" id="name-form">
+          <input
+            type="text"
+            id="name-input"
+            class="name-input"
+            maxlength="20"
+            placeholder="輸入新名字..."
+            aria-label="角色名稱"
+          />
+          <button type="submit" class="btn btn-primary">改名子</button>
+        </form>
+        <button type="button" class="btn" id="sound-toggle-btn">音效：開啟</button>
+        <button type="button" class="btn btn-danger" id="reset-btn">重置進度</button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">角色互動舞台</h2>
+          <span id="bmi-label" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 700;">
+            體型倍率：1.00x
+          </span>
+        </div>
+
+        <div class="stage-container" id="stage-container">
+          <div class="speech-bubble" id="speech-bubble">嗨！我現在肚子有點餓了，想吃點好料的！</div>
+          <div class="craving-pill" id="craving-pill">嘴饞想吃：珍珠奶茶</div>
+          <div class="size-indicator" id="size-indicator">身高 1.70 m ｜ 體重 60 kg</div>
+          <div class="particle-layer" id="particle-layer"></div>
+          <svg id="character-svg" viewBox="0 0 400 320" aria-label="角色動畫區域"></svg>
+        </div>
+
+        <div class="milestone-banner" id="milestone-banner">
+          <span id="milestone-text">目前與「成年人」差不多高</span>
+          <span id="house-progress-text">距離比房子還大：0.5%</span>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-row">
+              <span>體重 / 質量</span>
+              <span class="stat-value" id="stat-weight">60 kg</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="bar-weight" style="background: #e86a33;"></div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-row">
+              <span>身高 / 體積</span>
+              <span class="stat-value" id="stat-height">1.70 m</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="bar-height" style="background: #8b5cf6;"></div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-row">
+              <span>飽足感</span>
+              <span class="stat-value" id="stat-fullness">30%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="bar-fullness" style="background: #22c55e;"></div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-row">
+              <span>心情愉悅度</span>
+              <span class="stat-value" id="stat-mood">80%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="bar-mood" style="background: #ec4899;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="interaction-row">
+          <button type="button" class="btn btn-secondary" id="btn-pat">摸摸頭</button>
+          <button type="button" class="btn" id="btn-chat">聊聊天</button>
+          <button type="button" class="btn" id="btn-digest">散步消化 (-飽足感)</button>
+          <button type="button" class="btn btn-purple" id="btn-jump-compare">查看體型對比圖</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="tabs-nav" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="feed">餵食菜單</button>
+          <button type="button" class="tab-btn" data-tab="customize">人物造型</button>
+          <button type="button" class="tab-btn" data-tab="compare">體型對比圖</button>
+          <button type="button" class="tab-btn" data-tab="log">生活紀錄</button>
+        </div>
+
+        <div class="tab-content active" id="tab-feed">
+          <div class="category-filter" id="food-filter-row"></div>
+          <div class="food-grid" id="food-grid"></div>
+        </div>
+
+        <div class="tab-content" id="tab-customize">
+          <div class="custom-group">
+            <span class="custom-label">快速造型預設</span>
+            <div class="option-row" id="preset-row"></div>
+          </div>
+          <div class="custom-group">
+            <span class="custom-label">髮型</span>
+            <div class="option-row" id="hair-row"></div>
+          </div>
+          <div class="custom-group">
+            <span class="custom-label">髮色</span>
+            <div class="option-row" id="hair-color-row"></div>
+          </div>
+          <div class="custom-group">
+            <span class="custom-label">膚色</span>
+            <div class="option-row" id="skin-color-row"></div>
+          </div>
+          <div class="custom-group">
+            <span class="custom-label">服裝風格</span>
+            <div class="option-row" id="outfit-row"></div>
+          </div>
+          <div class="custom-group">
+            <span class="custom-label">配件</span>
+            <div class="option-row" id="accessory-row"></div>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-compare">
+          <div class="custom-group">
+            <span class="custom-label">選擇對比參照物（自動等比例縮放）</span>
+            <div class="option-row" id="compare-target-row"></div>
+          </div>
+          <div class="comparison-stage">
+            <svg id="comparison-svg" viewBox="0 0 520 290" aria-label="體型對比圖"></svg>
+            <div class="comparison-summary" id="comparison-summary">
+              載入對比數據中...
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-log">
+          <div class="panel-header" style="padding-bottom: 6px;">
+            <span class="custom-label">近期飲食與成長動態</span>
+            <span id="total-fed-count" style="font-size: 0.82rem; color: var(--text-muted); font-weight: 700;">
+              累計餵食：0 次
+            </span>
+          </div>
+          <div class="log-list" id="log-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "human_feeder_simulator_v1";
+
+      const FOODS = Object.freeze([
+        { id: "apple", name: "脆甜蘋果", category: "輕食", emoji: "🍎", weightGain: 1.5, fullness: 8, mood: 4, comment: "清爽又多汁，感覺很健康！" },
+        { id: "salad", name: "凱薩沙拉", category: "輕食", emoji: "🥗", weightGain: 2.5, fullness: 12, mood: 3, comment: "菜味好重...不過偶爾吃也不錯。" },
+        { id: "boba", name: "全糖珍奶", category: "甜點飲料", emoji: "🧋", weightGain: 8, fullness: 14, mood: 14, comment: "珍珠Q彈到不行！幸福感爆棚！" },
+        { id: "braised_pork", name: "招牌滷肉飯", category: "主食", emoji: "🍚", weightGain: 12, fullness: 18, mood: 12, comment: "肥瘦相間的滷汁拌飯，我可以吃十碗！" },
+        { id: "beef_noodle", name: "紅燒牛肉麵", category: "主食", emoji: "🍜", weightGain: 18, fullness: 22, mood: 15, comment: "湯頭好濃郁，大口吸麵超過癮！" },
+        { id: "burger", name: "雙層起司堡", category: "邪惡宵夜", emoji: "🍔", weightGain: 28, fullness: 20, mood: 16, comment: "起司跟肉汁在嘴裡炸開，太罪惡啦！" },
+        { id: "pizza", name: "特大號披薩", category: "邪惡宵夜", emoji: "🍕", weightGain: 45, fullness: 25, mood: 18, comment: "牽絲起司萬歲！肚子感覺圓了一圈！" },
+        { id: "fried_chicken", name: "全家炸雞桶", category: "邪惡宵夜", emoji: "🍗", weightGain: 75, fullness: 28, mood: 20, comment: "卡滋卡滋的脆皮，根本停不下來！" },
+        { id: "cake", name: "草莓奶油蛋糕", category: "甜點飲料", emoji: "🍰", weightGain: 35, fullness: 16, mood: 22, comment: "甜食是另一個胃裝的！" },
+        { id: "sushi_boat", name: "豪華壽司船", category: "主食", emoji: "🍣", weightGain: 110, fullness: 26, mood: 20, comment: "整艘船都是我的，太奢侈了！" },
+        { id: "ramen_mega", name: "十倍大胃王拉麵", category: "巨無霸特餐", emoji: "🍲", weightGain: 280, fullness: 32, mood: 22, comment: "這碗公比臉盆還大，但我還是嗑光了！" },
+        { id: "roast_pig", name: "整隻脆皮烤乳豬", category: "巨無霸特餐", emoji: "🍖", weightGain: 650, fullness: 35, mood: 25, comment: "整隻啃起來好豪邁，體重計要抗議了！" },
+        { id: "buffet_truck", name: "一整車自助餐", category: "巨無霸特餐", emoji: "🚚", weightGain: 2400, fullness: 38, mood: 28, comment: "把整台餐車倒進嘴裡，我感覺自己在膨脹！" },
+        { id: "giant_feast", name: "房子大小漢堡山", category: "巨無霸特餐", emoji: "🏔️", weightGain: 9500, fullness: 42, mood: 32, comment: "這座漢堡山味道超棒，我快撐破屋頂了！" },
+        { id: "city_banquet", name: "超級巨無霸流水席", category: "巨無霸特餐", emoji: "🎪", weightGain: 35000, fullness: 45, mood: 35, comment: "轟隆隆！地面都在震動，我已經比房子還大了！" }
+      ]);
+
+      const HAIR_STYLES = Object.freeze([
+        { id: "short", label: "俐落短髮" },
+        { id: "twintail", label: "可愛雙馬尾" },
+        { id: "punk", label: "龐克刺蝟" },
+        { id: "curly", label: "蓬鬆捲髮" },
+        { id: "bald", label: "光頭亮晶晶" }
+      ]);
+
+      const HAIR_COLORS = Object.freeze([
+        "#2b2118", "#6d4c3d", "#d97706", "#eab308", "#dc2626", "#ec4899", "#3b82f6", "#e5e7eb"
+      ]);
+
+      const SKIN_COLORS = Object.freeze([
+        "#ffe0bd", "#f7c89c", "#e5a97c", "#c68642", "#8d5524", "#fde7d6"
+      ]);
+
+      const OUTFITS = Object.freeze([
+        { id: "tshirt", label: "休閒T恤", color: "#3b82f6" },
+        { id: "suit", label: "上班西裝", color: "#334155" },
+        { id: "sport", label: "運動套裝", color: "#16a34a" },
+        { id: "pajama", label: "條紋睡衣", color: "#a855f7" },
+        { id: "hero", label: "英雄披風", color: "#dc2626" }
+      ]);
+
+      const ACCESSORIES = Object.freeze([
+        { id: "none", label: "無配件" },
+        { id: "glasses", label: "文青眼鏡" },
+        { id: "sunglasses", label: "墨鏡" },
+        { id: "ribbon", label: "大蝴蝶結" },
+        { id: "crown", label: "小皇冠" }
+      ]);
+
+      const PRESETS = Object.freeze([
+        {
+          id: "casual",
+          label: "鄰家吃貨",
+          appearance: { hairStyle: "short", hairColor: "#2b2118", skinColor: "#ffe0bd", outfit: "tshirt", accessory: "none" }
+        },
+        {
+          id: "office",
+          label: "厭世上班族",
+          appearance: { hairStyle: "short", hairColor: "#2b2118", skinColor: "#f7c89c", outfit: "suit", accessory: "glasses" }
+        },
+        {
+          id: "idol",
+          label: "元氣少女",
+          appearance: { hairStyle: "twintail", hairColor: "#ec4899", skinColor: "#fde7d6", outfit: "pajama", accessory: "ribbon" }
+        },
+        {
+          id: "punk_king",
+          label: "搖滾大胃王",
+          appearance: { hairStyle: "punk", hairColor: "#d97706", skinColor: "#e5a97c", outfit: "hero", accessory: "sunglasses" }
+        }
+      ]);
+
+      const COMPARISON_OBJECTS = Object.freeze([
+        { id: "auto", name: "自動匹配", heightM: 0, widthM: 0, color: "#64748b" },
+        { id: "cat", name: "橘貓", heightM: 0.3, widthM: 0.5, color: "#f97316" },
+        { id: "human", name: "一般成年人", heightM: 1.7, widthM: 0.55, color: "#64748b" },
+        { id: "car", name: "休旅車", heightM: 1.85, widthM: 4.5, color: "#0ea5e9" },
+        { id: "bus", name: "雙層公車", heightM: 4.2, widthM: 11.0, color: "#ef4444" },
+        { id: "house", name: "兩層樓房子", heightM: 7.5, widthM: 9.0, color: "#d97706" },
+        { id: "villa", name: "獨棟大豪宅", heightM: 12.0, widthM: 14.0, color: "#b45309" },
+        { id: "apartment", name: "十層樓公寓", heightM: 32.0, widthM: 18.0, color: "#475569" },
+        { id: "tower", name: "台北 101 大樓", heightM: 508.0, widthM: 55.0, color: "#0d9488" }
+      ]);
+
+      const GROWTH_STAGES = Object.freeze([
+        { minWeight: 0, title: "標準體型", msg: "體態輕盈，吃什麼都不怕！" },
+        { minWeight: 85, title: "微胖幸福感", msg: "肚子開始有點軟綿綿的囉。" },
+        { minWeight: 160, title: "圓滾滾大胃王", msg: "衣服釦子快繃開了！" },
+        { minWeight: 500, title: "沙發壓垮者", msg: "坐在椅子上會發出悲鳴的重量！" },
+        { minWeight: 2000, title: "比汽車還龐大", msg: "已經塞不進客廳大門啦！" },
+        { minWeight: 10000, title: "公車級巨漢", msg: "走在路上就像一棟移動城堡！" },
+        { minWeight: 35000, title: "超越房子尺寸", msg: "正式比兩層樓房子還大了！屋頂都在腳下！" },
+        { minWeight: 120000, title: "大樓級巨無霸", msg: "可以輕鬆從十樓陽台偷看裡面！" },
+        { minWeight: 500000, title: "摩天傳說級", msg: "連地平線都快被你的肚子遮住了！" }
+      ]);
+
+      const CHAT_LINES = Object.freeze([
+        "今天天氣不錯，感覺特別適合大吃一頓！",
+        "你覺得我最近是不是變圓潤了一點？沒關係，這樣抱起來比較舒服！",
+        "剛才經過麵包店，那個香味差點讓我直接衝進去。",
+        "如果有吃不完的宵夜，歡迎隨時交給我處理！",
+        "摸起來軟軟的對吧？這都是美食的結晶喔。",
+        "等我長到比房子還大，我就可以幫你遮風擋雨了！"
+      ]);
+
+      const defaultState = {
+        name: "阿肥",
+        weight: 60,
+        fullness: 30,
+        mood: 80,
+        totalFed: 0,
+        cravingId: "boba",
+        soundEnabled: true,
+        activeTab: "feed",
+        foodCategory: "全部",
+        compareTargetId: "house",
+        appearance: {
+          hairStyle: "short",
+          hairColor: "#2b2118",
+          skinColor: "#ffe0bd",
+          outfit: "tshirt",
+          accessory: "none"
+        },
+        logs: ["歡迎來到養成舞台！試著餵他吃點東西吧。"]
+      };
+
+      let state = loadSafeState();
+      let isChewing = false;
+      let isBlinking = false;
+      let currentExpression = "normal";
+      let expressionTimer = null;
+      let audioCtx = null;
+
+      function sanitizeName(raw) {
+        if (typeof raw !== "string") return "阿肥";
+        const cleaned = raw.replace(/[\u0000-\u001F\u007F<>]/g, "").trim().slice(0, 20);
+        return cleaned.length > 0 ? cleaned : "阿肥";
+      }
+
+      function clamp(val, min, max) {
+        if (typeof val !== "number" || Number.isNaN(val) || !Number.isFinite(val)) return min;
+        return Math.min(max, Math.max(min, val));
+      }
+
+      function loadSafeState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return structuredClone(defaultState);
+
+          const validHair = HAIR_STYLES.some((h) => h.id === parsed.appearance?.hairStyle)
+            ? parsed.appearance.hairStyle
+            : defaultState.appearance.hairStyle;
+          const validHairColor = HAIR_COLORS.includes(parsed.appearance?.hairColor)
+            ? parsed.appearance.hairColor
+            : defaultState.appearance.hairColor;
+          const validSkinColor = SKIN_COLORS.includes(parsed.appearance?.skinColor)
+            ? parsed.appearance.skinColor
+            : defaultState.appearance.skinColor;
+          const validOutfit = OUTFITS.some((o) => o.id === parsed.appearance?.outfit)
+            ? parsed.appearance.outfit
+            : defaultState.appearance.outfit;
+          const validAcc = ACCESSORIES.some((a) => a.id === parsed.appearance?.accessory)
+            ? parsed.appearance.accessory
+            : defaultState.appearance.accessory;
+          const validCraving = FOODS.some((f) => f.id === parsed.cravingId)
+            ? parsed.cravingId
+            : defaultState.cravingId;
+          const validCompare = COMPARISON_OBJECTS.some((c) => c.id === parsed.compareTargetId)
+            ? parsed.compareTargetId
+            : "house";
+
+          const safeLogs = Array.isArray(parsed.logs)
+            ? parsed.logs.filter((l) => typeof l === "string").slice(0, 25)
+            : structuredClone(defaultState.logs);
+
+          return {
+            name: sanitizeName(parsed.name),
+            weight: clamp(Number(parsed.weight), 45, 5000000),
+            fullness: clamp(Number(parsed.fullness), 0, 100),
+            mood: clamp(Number(parsed.mood), 0, 100),
+            totalFed: clamp(Math.floor(Number(parsed.totalFed) || 0), 0, 999999),
+            cravingId: validCraving,
+            soundEnabled: typeof parsed.soundEnabled === "boolean" ? parsed.soundEnabled : true,
+            activeTab: ["feed", "customize", "compare", "log"].includes(parsed.activeTab) ? parsed.activeTab : "feed",
+            foodCategory: typeof parsed.foodCategory === "string" ? parsed.foodCategory : "全部",
+            compareTargetId: validCompare,
+            appearance: {
+              hairStyle: validHair,
+              hairColor: validHairColor,
+              skinColor: validSkinColor,
+              outfit: validOutfit,
+              accessory: validAcc
+            },
+            logs: safeLogs.length ? safeLogs : structuredClone(defaultState.logs)
+          };
+        } catch (_err) {
+          return structuredClone(defaultState);
+        }
+      }
+
+      function saveSafeState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_err) {
+          // Ignore storage quota or privacy mode errors
+        }
+      }
+
+      function computeDimensions(weightKg) {
+        // Height grows smoothly with cube root of mass, reaching > 8m around 35,000kg (bigger than a 2-story house)
+        const baseMass = 60;
+        const massRatio = Math.max(1, weightKg / baseMass);
+        const heightM = 1.7 * Math.pow(massRatio, 0.255);
+        // Fatness factor (1.0 to 2.55) widens torso, cheeks, and belly relative to height
+        const fatness = clamp(1 + Math.log10(massRatio) * 0.38, 1, 2.55);
+        const widthM = 0.55 * (heightM / 1.7) * Math.pow(fatness, 0.85);
+        return { heightM, widthM, fatness };
+      }
+
+      function getCurrentStage(weightKg) {
+        let stage = GROWTH_STAGES[0];
+        for (const s of GROWTH_STAGES) {
+          if (weightKg >= s.minWeight) {
+            stage = s;
+          }
+        }
+        return stage;
+      }
+
+      function formatWeight(kg) {
+        if (kg >= 1000) {
+          return (kg / 1000).toFixed(kg >= 10000 ? 1 : 2) + " 公噸 (" + Math.round(kg).toLocaleString() + " kg)";
+        }
+        return kg.toFixed(1) + " kg";
+      }
+
+      function playSound(type) {
+        if (!state.soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          if (type === "chew") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(240, now);
+            osc.frequency.exponentialRampToValueAtTime(140, now + 0.08);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.start(now);
+            osc.stop(now + 0.1);
+          } else if (type === "happy") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.08);
+            osc.frequency.setValueAtTime(783.99, now + 0.16);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+            osc.start(now);
+            osc.stop(now + 0.31);
+          } else if (type === "pat") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(360, now);
+            osc.frequency.exponentialRampToValueAtTime(480, now + 0.12);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            osc.start(now);
+            osc.stop(now + 0.15);
+          } else if (type === "grow") {
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(180, now);
+            osc.frequency.exponentialRampToValueAtTime(440, now + 0.35);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+            osc.start(now);
+            osc.stop(now + 0.4);
+          } else if (type === "full") {
+            osc.type = "square";
+            osc.frequency.setValueAtTime(160, now);
+            osc.frequency.setValueAtTime(130, now + 0.1);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.start(now);
+            osc.stop(now + 0.23);
+          }
+        } catch (_err) {
+          // Audio playback blocked or unsupported
+        }
+      }
+
+      function spawnParticle(text, color) {
+        const layer = document.getElementById("particle-layer");
+        const el = document.createElement("div");
+        el.className = "floating-particle";
+        el.textContent = text;
+        el.style.color = color;
+        el.style.left = (35 + Math.random() * 30) + "%";
+        el.style.top = (42 + Math.random() * 20) + "%";
+        layer.appendChild(el);
+        setTimeout(() => {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 1200);
+      }
+
+      function setSpeech(text, expression = "normal") {
+        const bubble = document.getElementById("speech-bubble");
+        bubble.textContent = text;
+        bubble.style.transform = "translateX(-50%) scale(1.04)";
+        setTimeout(() => {
+          bubble.style.transform = "translateX(-50%) scale(1)";
+        }, 180);
+
+        currentExpression = expression;
+        if (expressionTimer) clearTimeout(expressionTimer);
+        expressionTimer = setTimeout(() => {
+          currentExpression = state.fullness > 90 ? "stuffed" : state.mood < 35 ? "sad" : "normal";
+          renderCharacterSVG();
+        }, 2200);
+        renderCharacterSVG();
+      }
+
+      function addLog(message) {
+        const timeStr = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
+        state.logs.unshift("[" + timeStr + "] " + message);
+        if (state.logs.length > 25) {
+          state.logs.length = 25;
+        }
+      }
+
+      function pickNewCraving() {
+        const others = FOODS.filter((f) => f.id !== state.cravingId);
+        const picked = others[Math.floor(Math.random() * others.length)];
+        state.cravingId = picked.id;
+      }
+
+      function createSvgEl(tag, attrs = {}) {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, String(v));
+        }
+        return el;
+      }
+
+      function drawCharacterIntoGroup(parentGroup, appearance, fatness, expr, blinking, chewing) {
+        const outfitObj = OUTFITS.find((o) => o.id === appearance.outfit) || OUTFITS[0];
+        const skin = appearance.skinColor;
+        const hairColor = appearance.hairColor;
+
+        // Proportions morph with fatness
+        const torsoRx = 34 * Math.pow(fatness, 0.92);
+        const bellyRx = 38 * Math.pow(fatness, 1.05);
+        const bellyRy = 42 * Math.pow(fatness, 0.45);
+        const headRx = 31 + (fatness - 1) * 14;
+        const headRy = 30 + (fatness - 1) * 10;
+        const armWidth = 14 + (fatness - 1) * 10;
+        const legWidth = 18 + (fatness - 1) * 11;
+
+        // Shadow on ground
+        parentGroup.appendChild(createSvgEl("ellipse", {
+          cx: 0, cy: 118, rx: torsoRx + 26, ry: 11,
+          fill: "rgba(0,0,0,0.16)"
+        }));
+
+        // Hero cape behind torso
+        if (appearance.outfit === "hero") {
+          parentGroup.appendChild(createSvgEl("path", {
+            d: `M ${-torsoRx * 0.7} 10 L ${-torsoRx - 22} 105 L ${torsoRx + 22} 105 L ${torsoRx * 0.7} 10 Z`,
+            fill: "#b91c1c"
+          }));
+        }
+
+        // Legs
+        const legSpread = 16 + (fatness - 1) * 14;
+        parentGroup.appendChild(createSvgEl("rect", {
+          x: -legSpread - legWidth / 2, y: 65, width: legWidth, height: 48, rx: legWidth / 2,
+          fill: outfitObj.id === "suit" ? "#1e293b" : "#334155"
+        }));
+        parentGroup.appendChild(createSvgEl("rect", {
+          x: legSpread - legWidth / 2, y: 65, width: legWidth, height: 48, rx: legWidth / 2,
+          fill: outfitObj.id === "suit" ? "#1e293b" : "#334155"
+        }));
+
+        // Shoes
+        parentGroup.appendChild(createSvgEl("ellipse", {
+          cx: -legSpread, cy: 112, rx: legWidth * 0.75, ry: 8, fill: "#1f2937"
+        }));
+        parentGroup.appendChild(createSvgEl("ellipse", {
+          cx: legSpread, cy: 112, rx: legWidth * 0.75, ry: 8, fill: "#1f2937"
+        }));
+
+        // Arms
+        const armOffset = torsoRx + armWidth * 0.25;
+        parentGroup.appendChild(createSvgEl("ellipse", {
+          cx: -armOffset, cy: 40, rx: armWidth * 0.6, ry: 32,
+          transform: `rotate(14 ${-armOffset} 40)`,
+          fill: outfitObj.color
+        }));
+        parentGroup.appendChild(createSvgEl("ellipse", {
+          cx: armOffset, cy: 40, rx: armWidth * 0.6, ry: 32,
+          transform: `rotate(-14 ${armOffset} 40)`,
+          fill: outfitObj.color
+        }));
+        // Hands
+        parentGroup.appendChild(createSvgEl("circle", {
+          cx: -armOffset - 7, cy: 68, r: armWidth * 0.52, fill: skin
+        }));
+        parentGroup.appendChild(createSvgEl("circle", {
+          cx: armOffset + 7, cy: 68, r: armWidth * 0.52, fill: skin
+        }));
+
+        // Main Torso & Belly
+        parentGroup.appendChild(createSvgEl("ellipse", {
+          cx: 0, cy: 45, rx: bellyRx, ry: bellyRy,
+          fill: outfitObj.color
+        }));
+
+        // Outfit details
+        if (outfitObj.id === "suit") {
+          parentGroup.appendChild(createSvgEl("polygon", {
+            points: "-12,6 12,6 0,34", fill: "#ffffff"
+          }));
+          parentGroup.appendChild(createSvgEl("polygon", {
+            points: "-4,10 4,10 5,45 0,52 -5,45", fill: "#dc2626"
+          }));
+        } else if (outfitObj.id === "sport") {
+          parentGroup.appendChild(createSvgEl("line", {
+            x1: 0, y1: 6, x2: 0, y2: 45 + bellyRy * 0.85,
+            stroke: "#ffffff", "stroke-width": 4
+          }));
+        } else if (outfitObj.id === "pajama") {
+          for (let i = -2; i <= 2; i++) {
+            parentGroup.appendChild(createSvgEl("line", {
+              x1: i * (bellyRx * 0.32), y1: 12, x2: i * (bellyRx * 0.32), y2: 75,
+              stroke: "rgba(255,255,255,0.45)", "stroke-width": 4
+            }));
+          }
+        }
+
+        // Belly button curve when really round
+        if (fatness > 1.35) {
+          parentGroup.appendChild(createSvgEl("path", {
+            d: `M ${-bellyRx * 0.45} 58 Q 0 ${68 + (fatness - 1.3) * 14} ${bellyRx * 0.45} 58`,
+            fill: "none",
+            stroke: "rgba(0,0,0,0.16)",
+            "stroke-width": 2.5,
+            "stroke-linecap": "round"
+          }));
+        }
+
+        // Double chin when chubby
+        if (fatness > 1.25) {
+          parentGroup.appendChild(createSvgEl("ellipse", {
+            cx: 0, cy: 3, rx: headRx * 0.72, ry: 8 + (fatness - 1.25) * 6,
+            fill: skin
+          }));
+        }
+
+        // Head
+        const headY = -28;
+        parentGroup.appendChild(createSvgEl("ellipse", {
+          cx: 0, cy: headY, rx: headRx, ry: headRy, fill: skin
+        }));
+
+        // Ears
+        parentGroup.appendChild(createSvgEl("circle", { cx: -headRx + 2, cy: headY + 2, r: 7, fill: skin }));
+        parentGroup.appendChild(createSvgEl("circle", { cx: headRx - 2, cy: headY + 2, r: 7, fill: skin }));
+
+        // Blush cheeks
+        const blushOpacity = expr === "happy" || fatness > 1.4 ? 0.55 : 0.28;
+        parentGroup.appendChild(createSvgEl("ellipse", {
+          cx: -headRx * 0.52, cy: headY + 8, rx: 7, ry: 4,
+          fill: "#fb7185", opacity: blushOpacity
+        }));
+        parentGroup.appendChild(createSvgEl("ellipse", {
+          cx: headRx * 0.52, cy: headY + 8, rx: 7, ry: 4,
+          fill: "#fb7185", opacity: blushOpacity
+        }));
+
+        // Hair
+        if (appearance.hairStyle === "short") {
+          parentGroup.appendChild(createSvgEl("path", {
+            d: `M ${-headRx - 1} ${headY - 4} Q ${-headRx * 0.6} ${headY - headRy - 18} 0 ${headY - headRy - 12} Q ${headRx * 0.6} ${headY - headRy - 18} ${headRx + 1} ${headY - 4} Q ${headRx * 0.5} ${headY - 18} 0 ${headY - 14} Q ${-headRx * 0.5} ${headY - 18} ${-headRx - 1} ${headY - 4} Z`,
+            fill: hairColor
+          }));
+        } else if (appearance.hairStyle === "twintail") {
+          parentGroup.appendChild(createSvgEl("ellipse", {
+            cx: -headRx - 10, cy: headY + 6, rx: 10, ry: 24,
+            transform: `rotate(15 ${-headRx - 10} ${headY + 6})`, fill: hairColor
+          }));
+          parentGroup.appendChild(createSvgEl("ellipse", {
+            cx: headRx + 10, cy: headY + 6, rx: 10, ry: 24,
+            transform: `rotate(-15 ${headRx + 10} ${headY + 6})`, fill: hairColor
+          }));
+          parentGroup.appendChild(createSvgEl("path", {
+            d: `M ${-headRx} ${headY - 6} Q 0 ${headY - headRy - 20} ${headRx} ${headY - 6} Q 0 ${headY - 22} ${-headRx} ${headY - 6} Z`,
+            fill: hairColor
+          }));
+        } else if (appearance.hairStyle === "punk") {
+          parentGroup.appendChild(createSvgEl("polygon", {
+            points: `${-headRx * 0.6},${headY - 18} ${-headRx * 0.3},${headY - headRy - 22} -6,${headY - headRy - 10} 0,${headY - headRy - 28} 8,${headY - headRy - 10} ${headRx * 0.3},${headY - headRy - 22} ${headRx * 0.6},${headY - 18}`,
+            fill: hairColor
+          }));
+        } else if (appearance.hairStyle === "curly") {
+          for (let a = -3; a <= 3; a++) {
+            parentGroup.appendChild(createSvgEl("circle", {
+              cx: a * (headRx * 0.28),
+              cy: headY - headRy + Math.abs(a) * 4,
+              r: 12,
+              fill: hairColor
+            }));
+          }
+        }
+
+        // Eyes
+        const eyeY = headY - 2;
+        const eyeX = headRx * 0.36;
+        if (blinking) {
+          parentGroup.appendChild(createSvgEl("line", {
+            x1: -eyeX - 5, y1: eyeY, x2: -eyeX + 5, y2: eyeY,
+            stroke: "#1f2937", "stroke-width": 2.8, "stroke-linecap": "round"
+          }));
+          parentGroup.appendChild(createSvgEl("line", {
+            x1: eyeX - 5, y1: eyeY, x2: eyeX + 5, y2: eyeY,
+            stroke: "#1f2937", "stroke-width": 2.8, "stroke-linecap": "round"
+          }));
+        } else if (expr === "happy") {
+          parentGroup.appendChild(createSvgEl("path", {
+            d: `M ${-eyeX - 6} ${eyeY + 2} Q ${-eyeX} ${eyeY - 7} ${-eyeX + 6} ${eyeY + 2}`,
+            fill: "none", stroke: "#1f2937", "stroke-width": 2.8, "stroke-linecap": "round"
+          }));
+          parentGroup.appendChild(createSvgEl("path", {
+            d: `M ${eyeX - 6} ${eyeY + 2} Q ${eyeX} ${eyeY - 7} ${eyeX + 6} ${eyeY + 2}`,
+            fill: "none", stroke: "#1f2937", "stroke-width": 2.8, "stroke-linecap": "round"
+          }));
+        } else {
+          parentGroup.appendChild(createSvgEl("circle", { cx: -eyeX, cy: eyeY, r: 4.5, fill: "#1f2937" }));
+          parentGroup.appendChild(createSvgEl("circle", { cx: eyeX, cy: eyeY, r: 4.5, fill: "#1f2937" }));
+          parentGroup.appendChild(createSvgEl("circle", { cx: -eyeX - 1.4, cy: eyeY - 1.4, r: 1.5, fill: "#ffffff" }));
+          parentGroup.appendChild(createSvgEl("circle", { cx: eyeX - 1.4, cy: eyeY - 1.4, r: 1.5, fill: "#ffffff" }));
+        }
+
+        // Mouth
+        const mouthY = headY + 13;
+        if (chewing) {
+          parentGroup.appendChild(createSvgEl("ellipse", {
+            cx: 0, cy: mouthY, rx: 7, ry: 6, fill: "#991b1b"
+          }));
+        } else if (expr === "happy") {
+          parentGroup.appendChild(createSvgEl("path", {
+            d: `M -9 ${mouthY - 2} Q 0 ${mouthY + 10} 9 ${mouthY - 2} Z`,
+            fill: "#dc2626"
+          }));
+        } else if (expr === "sad" || expr === "stuffed") {
+          parentGroup.appendChild(createSvgEl("path", {
+            d: `M -8 ${mouthY + 4} Q 0 ${mouthY - 4} 8 ${mouthY + 4}`,
+            fill: "none", stroke: "#1f2937", "stroke-width": 2.5, "stroke-linecap": "round"
+          }));
+        } else {
+          parentGroup.appendChild(createSvgEl("path", {
+            d: `M -7 ${mouthY} Q 0 ${mouthY + 6} 7 ${mouthY}`,
+            fill: "none", stroke: "#1f2937", "stroke-width": 2.5, "stroke-linecap": "round"
+          }));
+        }
+
+        // Accessories
+        if (appearance.accessory === "glasses") {
+          parentGroup.appendChild(createSvgEl("circle", {
+            cx: -eyeX, cy: eyeY, r: 9, fill: "none", stroke: "#111827", "stroke-width": 2.2
+          }));
+          parentGroup.appendChild(createSvgEl("circle", {
+            cx: eyeX, cy: eyeY, r: 9, fill: "none", stroke: "#111827", "stroke-width": 2.2
+          }));
+          parentGroup.appendChild(createSvgEl("line", {
+            x1: -eyeX + 9, y1: eyeY, x2: eyeX - 9, y2: eyeY, stroke: "#111827", "stroke-width": 2.2
+          }));
+        } else if (appearance.accessory === "sunglasses") {
+          parentGroup.appendChild(createSvgEl("rect", {
+            x: -eyeX - 11, y: eyeY - 7, width: 22, height: 14, rx: 4, fill: "#111827"
+          }));
+          parentGroup.appendChild(createSvgEl("rect", {
+            x: eyeX - 11, y: eyeY - 7, width: 22, height: 14, rx: 4, fill: "#111827"
+          }));
+          parentGroup.appendChild(createSvgEl("line", {
+            x1: -eyeX + 11, y1: eyeY - 2, x2: eyeX - 11, y2: eyeY - 2, stroke: "#111827", "stroke-width": 3
+          }));
+        } else if (appearance.accessory === "ribbon") {
+          parentGroup.appendChild(createSvgEl("polygon", {
+            points: `-14,${headY - headRy - 4} 0,${headY - headRy + 3} -14,${headY - headRy + 10}`,
+            fill: "#ec4899"
+          }));
+          parentGroup.appendChild(createSvgEl("polygon", {
+            points: `14,${headY - headRy - 4} 0,${headY - headRy + 3} 14,${headY - headRy + 10}`,
+            fill: "#ec4899"
+          }));
+          parentGroup.appendChild(createSvgEl("circle", {
+            cx: 0, cy: headY - headRy + 3, r: 4, fill: "#be185d"
+          }));
+        } else if (appearance.accessory === "crown") {
+          parentGroup.appendChild(createSvgEl("polygon", {
+            points: `-16,${headY - headRy + 2} -18,${headY - headRy - 14} -7,${headY - headRy - 6} 0,${headY - headRy - 18} 7,${headY - headRy - 6} 18,${headY - headRy - 14} 16,${headY - headRy + 2}`,
+            fill: "#facc15", stroke: "#ca8a04", "stroke-width": 1.5
+          }));
+        }
+      }
+
+      function renderCharacterSVG() {
+        const svg = document.getElementById("character-svg");
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+        const dims = computeDimensions(state.weight);
+        // Background house silhouette in main stage to give immediate scale intuition!
+        if (dims.heightM >= 2.2) {
+          const houseScale = clamp(7.5 / dims.heightM, 0.08, 0.9);
+          const bgHouse = createSvgEl("g", {
+            transform: `translate(68, 295) scale(${houseScale})`,
+            opacity: 0.72
+          });
+          bgHouse.appendChild(createSvgEl("rect", {
+            x: -45, y: -90, width: 90, height: 90, fill: "#f59e0b", stroke: "#b45309", "stroke-width": 3
+          }));
+          bgHouse.appendChild(createSvgEl("polygon", {
+            points: "-56,-90 0,-135 56,-90", fill: "#b91c1c"
+          }));
+          bgHouse.appendChild(createSvgEl("rect", {
+            x: -14, y: -42, width: 28, height: 42, fill: "#78350f"
+          }));
+          bgHouse.appendChild(createSvgEl("rect", {
+            x: -35, y: -74, width: 20, height: 20, fill: "#fef3c7"
+          }));
+          bgHouse.appendChild(createSvgEl("rect", {
+            x: 15, y: -74, width: 20, height: 20, fill: "#fef3c7"
+          }));
+          svg.appendChild(bgHouse);
+        }
+
+        // Visual scale inside stage: starts at 0.85 and grows up to 1.48 so he fills the screen
+        const stageScale = clamp(0.82 + Math.log10(Math.max(1, dims.heightM / 1.7)) * 0.36, 0.82, 1.46);
+        const charGroup = createSvgEl("g", {
+          transform: `translate(200, ${295 - 118 * stageScale}) scale(${stageScale})`
+        });
+
+        drawCharacterIntoGroup(
+          charGroup,
+          state.appearance,
+          dims.fatness,
+          currentExpression,
+          isBlinking,
+          isChewing
+        );
+        svg.appendChild(charGroup);
+      }
+
+      function drawReferenceObject(group, objId, pxHeight, pxWidth, color) {
+        if (objId === "cat") {
+          group.appendChild(createSvgEl("ellipse", {
+            cx: 0, cy: -pxHeight * 0.45, rx: pxWidth * 0.45, ry: pxHeight * 0.4, fill: color
+          }));
+          group.appendChild(createSvgEl("circle", {
+            cx: -pxWidth * 0.3, cy: -pxHeight * 0.78, r: pxHeight * 0.24, fill: color
+          }));
+        } else if (objId === "car") {
+          group.appendChild(createSvgEl("rect", {
+            x: -pxWidth / 2, y: -pxHeight * 0.65, width: pxWidth, height: pxHeight * 0.45, rx: 6, fill: color
+          }));
+          group.appendChild(createSvgEl("rect", {
+            x: -pxWidth * 0.3, y: -pxHeight, width: pxWidth * 0.55, height: pxHeight * 0.4, rx: 5, fill: color
+          }));
+          group.appendChild(createSvgEl("circle", { cx: -pxWidth * 0.3, cy: -pxHeight * 0.16, r: pxHeight * 0.16, fill: "#1e293b" }));
+          group.appendChild(createSvgEl("circle", { cx: pxWidth * 0.3, cy: -pxHeight * 0.16, r: pxHeight * 0.16, fill: "#1e293b" }));
+        } else if (objId === "bus") {
+          group.appendChild(createSvgEl("rect", {
+            x: -pxWidth / 2, y: -pxHeight, width: pxWidth, height: pxHeight * 0.88, rx: 6, fill: color
+          }));
+          group.appendChild(createSvgEl("rect", {
+            x: -pxWidth * 0.42, y: -pxHeight * 0.85, width: pxWidth * 0.84, height: pxHeight * 0.25, fill: "#dbeafe"
+          }));
+          group.appendChild(createSvgEl("circle", { cx: -pxWidth * 0.32, cy: -pxHeight * 0.1, r: pxHeight * 0.1, fill: "#1e293b" }));
+          group.appendChild(createSvgEl("circle", { cx: pxWidth * 0.32, cy: -pxHeight * 0.1, r: pxHeight * 0.1, fill: "#1e293b" }));
+        } else if (objId === "house" || objId === "villa") {
+          const wallH = pxHeight * 0.68;
+          group.appendChild(createSvgEl("rect", {
+            x: -pxWidth / 2, y: -wallH, width: pxWidth, height: wallH, fill: "#fde68a", stroke: color, "stroke-width": 2
+          }));
+          group.appendChild(createSvgEl("polygon", {
+            points: `${-pxWidth * 0.58},${-wallH} 0,${-pxHeight} ${pxWidth * 0.58},${-wallH}`,
+            fill: color
+          }));
+          group.appendChild(createSvgEl("rect", {
+            x: -pxWidth * 0.14, y: -wallH * 0.45, width: pxWidth * 0.28, height: wallH * 0.45, fill: "#78350f"
+          }));
+        } else if (objId === "apartment" || objId === "tower") {
+          group.appendChild(createSvgEl("rect", {
+            x: -pxWidth / 2, y: -pxHeight, width: pxWidth, height: pxHeight, fill: color, rx: 2
+          }));
+          const rows = objId === "tower" ? 12 : 6;
+          for (let r = 1; r <= rows; r++) {
+            group.appendChild(createSvgEl("line", {
+              x1: -pxWidth * 0.38, y1: -pxHeight * (r / (rows + 1)),
+              x2: pxWidth * 0.38, y2: -pxHeight * (r / (rows + 1)),
+              stroke: "rgba(255,255,255,0.45)", "stroke-width": 2
+            }));
+          }
+          if (objId === "tower") {
+            group.appendChild(createSvgEl("line", {
+              x1: 0, y1: -pxHeight, x2: 0, y2: -pxHeight - 16,
+              stroke: color, "stroke-width": 3
+            }));
+          }
+        } else {
+          // Standard human silhouette
+          group.appendChild(createSvgEl("rect", {
+            x: -pxWidth * 0.35, y: -pxHeight * 0.72, width: pxWidth * 0.7, height: pxHeight * 0.72, rx: 6, fill: color
+          }));
+          group.appendChild(createSvgEl("circle", {
+            cx: 0, cy: -pxHeight * 0.85, r: pxHeight * 0.14, fill: color
+          }));
+        }
+      }
+
+      function getBestComparisonTarget(heightM) {
+        if (state.compareTargetId !== "auto") {
+          return COMPARISON_OBJECTS.find((c) => c.id === state.compareTargetId) || COMPARISON_OBJECTS[5];
+        }
+        const candidates = COMPARISON_OBJECTS.filter((c) => c.id !== "auto");
+        let chosen = candidates[1];
+        for (const c of candidates) {
+          if (heightM >= c.heightM * 0.45) {
+            chosen = c;
+          }
+        }
+        return chosen;
+      }
+
+      function renderComparisonChart() {
+        const svg = document.getElementById("comparison-svg");
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+        const dims = computeDimensions(state.weight);
+        const target = getBestComparisonTarget(dims.heightM);
+        const maxHeightM = Math.max(dims.heightM, target.heightM);
+        const baselineY = 250;
+        const maxDrawPx = 205;
+        const pxPerMeter = maxDrawPx / maxHeightM;
+
+        // Horizontal height grid lines
+        for (let i = 1; i <= 4; i++) {
+          const y = baselineY - (maxDrawPx * i) / 4;
+          const labelM = ((maxHeightM * i) / 4).toFixed(maxHeightM >= 20 ? 0 : 1) + " m";
+          svg.appendChild(createSvgEl("line", {
+            x1: 42, y1: y, x2: 505, y2: y,
+            stroke: "#cbd5e1", "stroke-dasharray": "4 4", "stroke-width": 1
+          }));
+          const txt = createSvgEl("text", {
+            x: 38, y: y + 4, "text-anchor": "end",
+            "font-size": "10", fill: "#64748b", "font-weight": "700"
+          });
+          txt.textContent = labelM;
+          svg.appendChild(txt);
+        }
+
+        // Ground line
+        svg.appendChild(createSvgEl("line", {
+          x1: 40, y1: baselineY, x2: 505, y2: baselineY, stroke: "#475569", "stroke-width": 2
+        }));
+
+        // Draw User's Character on the left
+        const charPxHeight = Math.max(8, dims.heightM * pxPerMeter);
+        // Character base SVG height from head top (-60) to feet (118) is ~178 units
+        const charScale = charPxHeight / 178;
+        const charCenterX = 165;
+        const charGroup = createSvgEl("g", {
+          transform: `translate(${charCenterX}, ${baselineY - 118 * charScale}) scale(${charScale})`
+        });
+        drawCharacterIntoGroup(charGroup, state.appearance, dims.fatness, "normal", false, false);
+        svg.appendChild(charGroup);
+
+        const charLabel = createSvgEl("text", {
+          x: charCenterX, y: baselineY + 20, "text-anchor": "middle",
+          "font-size": "12", fill: "#1e293b", "font-weight": "800"
+        });
+        charLabel.textContent = `${state.name} (${dims.heightM.toFixed(2)} m)`;
+        svg.appendChild(charLabel);
+
+        // Draw Reference Object on the right
+        const refPxHeight = Math.max(6, target.heightM * pxPerMeter);
+        const refPxWidth = Math.max(6, target.widthM * pxPerMeter);
+        const refCenterX = 375;
+        const refGroup = createSvgEl("g", {
+          transform: `translate(${refCenterX}, ${baselineY})`
+        });
+        drawReferenceObject(refGroup, target.id, refPxHeight, refPxWidth, target.color);
+        svg.appendChild(refGroup);
+
+        const refLabel = createSvgEl("text", {
+          x: refCenterX, y: baselineY + 20, "text-anchor": "middle",
+          "font-size": "12", fill: "#1e293b", "font-weight": "800"
+        });
+        refLabel.textContent = `${target.name} (${target.heightM} m)`;
+        svg.appendChild(refLabel);
+
+        // Update comparison summary text
+        const ratio = dims.heightM / target.heightM;
+        const summaryEl = document.getElementById("comparison-summary");
+        if (ratio >= 1.05) {
+          summaryEl.textContent = `震撼紀錄！${state.name} 目前比「${target.name}」還要高出 ${ratio.toFixed(2)} 倍（體重 ${formatWeight(state.weight)}）！`;
+        } else if (ratio >= 0.92) {
+          summaryEl.textContent = `體型相當！${state.name} 目前跟「${target.name}」幾乎一樣大！`;
+        } else {
+          const pct = (ratio * 100).toFixed(1);
+          summaryEl.textContent = `${state.name} 目前身高是「${target.name}」的 ${pct}%，繼續餵食就能超越它！`;
+        }
+      }
+
+      function renderFoodMenu() {
+        const filterRow = document.getElementById("food-filter-row");
+        const categories = ["全部", "輕食", "主食", "邪惡宵夜", "甜點飲料", "巨無霸特餐"];
+        while (filterRow.firstChild) filterRow.removeChild(filterRow.firstChild);
+
+        for (const cat of categories) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "filter-chip" + (state.foodCategory === cat ? " active" : "");
+          btn.textContent = cat;
+          btn.addEventListener("click", () => {
+            state.foodCategory = cat;
+            saveSafeState();
+            renderFoodMenu();
+          });
+          filterRow.appendChild(btn);
+        }
+
+        const grid = document.getElementById("food-grid");
+        while (grid.firstChild) grid.removeChild(grid.firstChild);
+
+        const list = state.foodCategory === "全部"
+          ? FOODS
+          : FOODS.filter((f) => f.category === state.foodCategory);
+
+        for (const food of list) {
+          const card = document.createElement("button");
+          card.type = "button";
+          const isCraved = food.id === state.cravingId;
+          card.className = "food-card" + (isCraved ? " craved" : "");
+
+          const emojiEl = document.createElement("div");
+          emojiEl.className = "food-emoji";
+          emojiEl.textContent = food.emoji;
+
+          const nameEl = document.createElement("div");
+          nameEl.className = "food-name";
+          nameEl.textContent = isCraved ? food.name + " ★" : food.name;
+
+          const metaEl = document.createElement("div");
+          metaEl.className = "food-meta";
+          metaEl.textContent = `+${food.weightGain}kg ｜ 飽足+${food.fullness}%`;
+
+          card.appendChild(emojiEl);
+          card.appendChild(nameEl);
+          card.appendChild(metaEl);
+
+          card.addEventListener("click", () => feedCharacter(food));
+          grid.appendChild(card);
+        }
+      }
+
+      function renderCustomizationControls() {
+        const presetRow = document.getElementById("preset-row");
+        while (presetRow.firstChild) presetRow.removeChild(presetRow.firstChild);
+        for (const p of PRESETS) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-pill";
+          btn.textContent = p.label;
+          btn.addEventListener("click", () => {
+            state.appearance = { ...p.appearance };
+            saveSafeState();
+            renderCustomizationControls();
+            renderCharacterSVG();
+            renderComparisonChart();
+            setSpeech(`換上「${p.label}」造型囉，好看嗎？`, "happy");
+          });
+          presetRow.appendChild(btn);
+        }
+
+        const buildOptionPills = (containerId, options, currentVal, onSelect) => {
+          const container = document.getElementById(containerId);
+          while (container.firstChild) container.removeChild(container.firstChild);
+          for (const opt of options) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "option-pill" + (currentVal === opt.id ? " selected" : "");
+            btn.textContent = opt.label;
+            btn.addEventListener("click", () => onSelect(opt.id));
+            container.appendChild(btn);
+          }
+        };
+
+        const buildColorSwatches = (containerId, colors, currentVal, onSelect) => {
+          const container = document.getElementById(containerId);
+          while (container.firstChild) container.removeChild(container.firstChild);
+          for (const col of colors) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "color-swatch" + (currentVal === col ? " selected" : "");
+            btn.style.backgroundColor = col;
+            btn.setAttribute("aria-label", "顏色 " + col);
+            btn.addEventListener("click", () => onSelect(col));
+            container.appendChild(btn);
+          }
+        };
+
+        buildOptionPills("hair-row", HAIR_STYLES, state.appearance.hairStyle, (id) => {
+          state.appearance.hairStyle = id;
+          saveSafeState();
+          renderCustomizationControls();
+          renderCharacterSVG();
+          renderComparisonChart();
+        });
+
+        buildColorSwatches("hair-color-row", HAIR_COLORS, state.appearance.hairColor, (col) => {
+          state.appearance.hairColor = col;
+          saveSafeState();
+          renderCustomizationControls();
+          renderCharacterSVG();
+          renderComparisonChart();
+        });
+
+        buildColorSwatches("skin-color-row", SKIN_COLORS, state.appearance.skinColor, (col) => {
+          state.appearance.skinColor = col;
+          saveSafeState();
+          renderCustomizationControls();
+          renderCharacterSVG();
+          renderComparisonChart();
+        });
+
+        buildOptionPills("outfit-row", OUTFITS, state.appearance.outfit, (id) => {
+          state.appearance.outfit = id;
+          saveSafeState();
+          renderCustomizationControls();
+          renderCharacterSVG();
+          renderComparisonChart();
+        });
+
+        buildOptionPills("accessory-row", ACCESSORIES, state.appearance.accessory, (id) => {
+          state.appearance.accessory = id;
+          saveSafeState();
+          renderCustomizationControls();
+          renderCharacterSVG();
+          renderComparisonChart();
+        });
+      }
+
+      function renderCompareTargetButtons() {
+        const row = document.getElementById("compare-target-row");
+        while (row.firstChild) row.removeChild(row.firstChild);
+        for (const obj of COMPARISON_OBJECTS) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-pill" + (state.compareTargetId === obj.id ? " selected" : "");
+          btn.textContent = obj.name;
+          btn.addEventListener("click", () => {
+            state.compareTargetId = obj.id;
+            saveSafeState();
+            renderCompareTargetButtons();
+            renderComparisonChart();
+          });
+          row.appendChild(btn);
+        }
+      }
+
+      function renderLogs() {
+        const list = document.getElementById("log-list");
+        while (list.firstChild) list.removeChild(list.firstChild);
+        for (const entry of state.logs) {
+          const item = document.createElement("div");
+          item.className = "log-item";
+          item.textContent = entry;
+          list.appendChild(item);
+        }
+        document.getElementById("total-fed-count").textContent = "累計餵食：" + state.totalFed + " 次";
+      }
+
+      function renderAllUI() {
+        const dims = computeDimensions(state.weight);
+        const stage = getCurrentStage(state.weight);
+        const cravedFood = FOODS.find((f) => f.id === state.cravingId) || FOODS[0];
+
+        document.getElementById("header-character-title").textContent = `${state.name} 的美食成長日記`;
+        document.getElementById("stage-badge").textContent = stage.title;
+        document.getElementById("bmi-label").textContent = `體型寬胖倍率：${dims.fatness.toFixed(2)}x`;
+        document.getElementById("craving-pill").textContent = `嘴饞想吃：${cravedFood.emoji} ${cravedFood.name}`;
+        document.getElementById("size-indicator").textContent = `身高 ${dims.heightM.toFixed(2)} m ｜ 體重 ${formatWeight(state.weight)}`;
+
+        document.getElementById("stat-weight").textContent = formatWeight(state.weight);
+        document.getElementById("stat-height").textContent = `${dims.heightM.toFixed(2)} m`;
+        document.getElementById("stat-fullness").textContent = `${Math.round(state.fullness)}%`;
+        document.getElementById("stat-mood").textContent = `${Math.round(state.mood)}%`;
+
+        const housePct = clamp((dims.heightM / 7.5) * 100, 0, 9999);
+        document.getElementById("bar-weight").style.width = clamp(Math.log10(state.weight / 50) * 22, 5, 100) + "%";
+        document.getElementById("bar-height").style.width = clamp(housePct, 5, 100) + "%";
+        document.getElementById("bar-fullness").style.width = state.fullness + "%";
+        document.getElementById("bar-mood").style.width = state.mood + "%";
+
+        const autoNearest = COMPARISON_OBJECTS.filter((c) => c.id !== "auto")
+          .reduce((prev, curr) => Math.abs(curr.heightM - dims.heightM) < Math.abs(prev.heightM - dims.heightM) ? curr : prev);
+
+        document.getElementById("milestone-text").textContent = `目前體型最接近：「${autoNearest.name}」`;
+        document.getElementById("house-progress-text").textContent =
+          dims.heightM >= 7.5
+            ? `已超越兩層樓房子 (${(dims.heightM / 7.5).toFixed(1)} 倍)！`
+            : `距離比房子還大：${housePct.toFixed(1)}%`;
+
+        document.getElementById("sound-toggle-btn").textContent = state.soundEnabled ? "音效：開啟" : "音效：靜音";
+
+        renderCharacterSVG();
+        renderComparisonChart();
+        renderLogs();
+      }
+
+      function feedCharacter(food) {
+        if (state.fullness >= 98) {
+          playSound("full");
+          setSpeech("嗝...真的塞不下了！先帶我去散步消化一下好嗎？", "stuffed");
+          spawnParticle("撐住了！", "#ef4444");
+          return;
+        }
+
+        const prevStage = getCurrentStage(state.weight);
+        const isCraved = food.id === state.cravingId;
+        const gainMultiplier = isCraved ? 1.3 : 1.0;
+        const moodBonus = isCraved ? food.mood + 15 : food.mood;
+
+        state.weight = clamp(state.weight + food.weightGain * gainMultiplier, 45, 5000000);
+        state.fullness = clamp(state.fullness + food.fullness, 0, 100);
+        state.mood = clamp(state.mood + moodBonus, 0, 100);
+        state.totalFed += 1;
+
+        isChewing = true;
+        playSound("chew");
+        setTimeout(() => {
+          isChewing = false;
+          renderCharacterSVG();
+        }, 550);
+
+        spawnParticle(`${food.emoji} +${(food.weightGain * gainMultiplier).toFixed(1)}kg`, "#e86a33");
+        if (isCraved) {
+          spawnParticle("心滿意足！★", "#ec4899");
+          pickNewCraving();
+        }
+
+        const newStage = getCurrentStage(state.weight);
+        if (newStage.title !== prevStage.title) {
+          playSound("grow");
+          setSpeech(`進化啦！【${newStage.title}】— ${newStage.msg}`, "happy");
+          addLog(`達成新體型「${newStage.title}」！目前體重 ${formatWeight(state.weight)}。`);
+        } else {
+          setSpeech(isCraved ? `太棒了是我最想吃的${food.name}！${food.comment}` : food.comment, "happy");
+          addLog(`餵食了 ${food.emoji} ${food.name}，體重增加至 ${formatWeight(state.weight)}。`);
+        }
+
+        saveSafeState();
+        renderFoodMenu();
+        renderAllUI();
+      }
+
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tab === tabId);
+        });
+        document.querySelectorAll(".tab-content").forEach((panel) => {
+          panel.classList.toggle("active", panel.id === "tab-" + tabId);
+        });
+        if (tabId === "compare") {
+          renderComparisonChart();
+        }
+        saveSafeState();
+      }
+
+      function bindEvents() {
+        document.getElementById("name-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const input = document.getElementById("name-input");
+          const newName = sanitizeName(input.value);
+          state.name = newName;
+          input.value = "";
+          addLog(`角色改名為「${newName}」。`);
+          saveSafeState();
+          renderAllUI();
+          setSpeech(`你好！從現在起請叫我「${newName}」！`, "happy");
+        });
+
+        document.getElementById("sound-toggle-btn").addEventListener("click", () => {
+          state.soundEnabled = !state.soundEnabled;
+          saveSafeState();
+          renderAllUI();
+        });
+
+        document.getElementById("reset-btn").addEventListener("click", () => {
+          state = structuredClone(defaultState);
+          saveSafeState();
+          renderFoodMenu();
+          renderCustomizationControls();
+          renderCompareTargetButtons();
+          renderAllUI();
+          setSpeech("一切重新開始囉！準備好迎接美食之旅了嗎？", "normal");
+        });
+
+        document.getElementById("btn-pat").addEventListener("click", () => {
+          playSound("pat");
+          state.mood = clamp(state.mood + 8, 0, 100);
+          spawnParticle("♥ 好開心", "#ec4899");
+          setSpeech(`嘿嘿，被摸頭感覺好溫暖～`, "happy");
+          saveSafeState();
+          renderAllUI();
+        });
+
+        document.getElementById("btn-chat").addEventListener("click", () => {
+          playSound("happy");
+          const line = CHAT_LINES[Math.floor(Math.random() * CHAT_LINES.length)];
+          setSpeech(line, "normal");
+        });
+
+        document.getElementById("btn-digest").addEventListener("click", () => {
+          if (state.fullness <= 5) {
+            setSpeech("我肚子已經很空了，不想再運動啦，快給我食物！", "sad");
+            return;
+          }
+          playSound("pat");
+          state.fullness = clamp(state.fullness - 25, 0, 100);
+          spawnParticle("消化完成！", "#22c55e");
+          setSpeech("呼～散步完肚子騰出好多空間，又能繼續大吃特吃了！", "normal");
+          addLog("散步消化了一點食物，飽足感下降 25%。");
+          saveSafeState();
+          renderAllUI();
+        });
+
+        document.getElementById("btn-jump-compare").addEventListener("click", () => {
+          switchTab("compare");
+        });
+
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+        });
+      }
+
+      // Passive digestion & natural blinking loop
+      setInterval(() => {
+        if (state.fullness > 0) {
+          state.fullness = clamp(state.fullness - 1.2, 0, 100);
+          saveSafeState();
+          document.getElementById("stat-fullness").textContent = `${Math.round(state.fullness)}%`;
+          document.getElementById("bar-fullness").style.width = state.fullness + "%";
+        }
+      }, 2500);
+
+      setInterval(() => {
+        isBlinking = true;
+        renderCharacterSVG();
+        setTimeout(() => {
+          isBlinking = false;
+          renderCharacterSVG();
+        }, 160);
+      }, 3600);
+
+      // Initialize application
+      bindEvents();
+      renderFoodMenu();
+      renderCustomizationControls();
+      renderCompareTargetButtons();
+      switchTab(state.activeTab);
+      renderAllUI();
+    })();
+  </script>
+</body>
+</html>
